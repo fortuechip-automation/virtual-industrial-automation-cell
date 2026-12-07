@@ -4,6 +4,7 @@
     python3 tools/start_cell.py start [plc_host]   # StartRequest + AutoMode (9)
     python3 tools/start_cell.py stop  [plc_host]   # clear the word (0)
     python3 tools/start_cell.py reset [plc_host]   # ResetRequest (4)
+    python3 tools/start_cell.py abort [plc_host]   # StopRequest (2): halt at once, belt stops where it is (fault 1)
 
 This writes to the plant. The write is verified by reading the actuator word
 back, so the tool reports what the PLC actually did rather than assuming the
@@ -23,11 +24,12 @@ from modbus_tcp import (
     write_single,
 )
 
-WORDS = {"start": 9, "stop": 0, "reset": 4}
+WORDS = {"start": 9, "stop": 0, "reset": 4, "abort": 2}
 
 MB_WINDOW = 12288  # IG window -> %MB memory; index 4 is mwStateCode
 STATES = {
     0: "IDLE",
+    5: "PURGING",
     10: "WAIT_FOR_PART",
     20: "CONVEYOR_RUNNING",
     30: "PART_AT_STATION",
@@ -67,6 +69,9 @@ def main() -> int:
     print("states over {:.0f}s: {}".format(
         VERIFY_SECONDS, ", ".join(f"{s} {STATES.get(s, '?')}" for s in distinct)))
 
+    if action == "abort":
+        print("stopped by operator (fault 1, expected). Clear it with 'reset', then 'start'.")
+        return 0
     if 900 in distinct:
         print("WARNING: the cell is FAULTED. Clear it with 'reset', then 'start'.")
         return 1

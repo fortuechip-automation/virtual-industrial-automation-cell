@@ -257,12 +257,17 @@ class IndustrialCellSupervisor:
             self.exit_latched = False
 
         carton_x = self.carton_translation.getSFVec3f()[0]
-        if self.demo_mode and self.running and not exit_blocked and carton_x < -1.48:
+        # A carton past the end of the belt is reloaded at the infeed. In demo mode that is
+        # the normal cycle; in PLC mode it catches a carton that overran the station (for
+        # example while the PLC purged the belt), so the cell is never left without a part.
+        recycle = (self.demo_mode and self.running) or self.plc_mode
+        if recycle and not exit_blocked and carton_x < -1.48:
             self.recycle_accumulator_ms += self.timestep_ms
             if self.recycle_accumulator_ms >= OUTFEED_RECYCLE_DELAY_MS:
                 self._home_carton()
                 self.recycle_accumulator_ms = 0
-                print("[Webots] Loaded next carton at infeed", flush=True)
+                print("[Webots] Loaded next carton at infeed"
+                      + (" (it ran off the end of the belt)" if self.plc_mode else ""), flush=True)
         else:
             self.recycle_accumulator_ms = 0
 

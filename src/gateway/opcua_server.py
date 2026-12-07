@@ -56,6 +56,7 @@ PLC_MB_WINDOW = 12288  # 12288+n -> %MB(2n): status, state, fault, part count
 
 PLC_STATES = {
     0: "IDLE",
+    5: "PURGING",
     10: "WAIT_FOR_PART",
     20: "CONVEYOR_RUNNING",
     30: "PART_AT_STATION",

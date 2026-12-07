@@ -40,6 +40,7 @@ END_VAR
     <Implementation>
       <ST><![CDATA[// State codes:
 //   0  = IDLE
+//   5  = PURGING (clear a carton a stop left on the belt)
 //   10 = WAIT_FOR_PART
 //   20 = CONVEYOR_RUNNING
 //   30 = PART_AT_STATION
@@ -89,9 +90,20 @@ CASE uiState OF
     0: // IDLE
         IF bStartRequest AND bAutoMode AND NOT bStopRequest THEN
             uiFaultCode := 0;
-            uiNextState := 10;
+			IF bEntrySensor THEN
+				uiNextState :=10;  // carton waiting at the infeed: normal start
+			ELSE
+	            uiNextState := 5;  // nothing at the infeed: clear the belt first
+			END_IF
         END_IF
-
+     5: // PURGING - run the belt to clear a carton a stop left behind
+	     bConveyorRun := TRUE;
+		 bStateTimeoutEnable := TRUE;
+		 IF bStationSensor THEN
+			 uiNextState :=30;      // stranded carton reached the station: finish it normally
+		 ELSIF tStateTimeout.Q THEN
+             uiNextState  := 10;     // 10 s and nothing reached the station: the belt is clear 	 
+		 END_IF
     10: // WAIT_FOR_PART
         IF bEntrySensor THEN
             uiNextState := 20;

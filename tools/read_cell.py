@@ -30,6 +30,7 @@ SENSOR_WINDOW = 33024  # GVL.mb_Input_Registers[0..] - Webots writes sensors her
 
 STATES = {
     0: "IDLE",
+    5: "PURGING",
     10: "WAIT_FOR_PART",
     20: "CONVEYOR_RUNNING",
     30: "PART_AT_STATION",
